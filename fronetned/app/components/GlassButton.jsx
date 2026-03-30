@@ -16,7 +16,7 @@ const GlassButton = ({
   const baseStyles = 'py-4 px-6 rounded-xl items-center justify-center w-full';
 
   const variantStyles = {
-    primary: 'bg-gradient-to-r from-blue-600 to-purple-600',
+    primary: 'bg-blue-600',
     secondary: 'bg-white/10 border border-white/20',
     ghost: 'bg-transparent',
   };
@@ -27,7 +27,7 @@ const GlassButton = ({
     ghost: 'text-blue-400 font-medium text-base',
   };
 
-  // For React Native, we use solid colors that approximate the gradient look
+  // Use slate-compliant colors
   const bgStyles = {
     primary: 'bg-blue-600',
     secondary: 'bg-white/10 border border-white/20',
@@ -43,7 +43,7 @@ const GlassButton = ({
       {loading ? (
         <ActivityIndicator color="white" />
       ) : (
-        <Text className={textStyles[variant]}>{title}</Text>
+        <Text className={`${textStyles[variant]} font-vt323`}>{title}</Text>
       )}
     </TouchableOpacity>
   );

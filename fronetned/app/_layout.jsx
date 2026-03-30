@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import './globals.css';
 import { Stack } from 'expo-router';
+import './globals.css';
 import { AuthProvider } from './context/AuthContext';
 import { ServiceProvider } from './services/ServiceContext';
 

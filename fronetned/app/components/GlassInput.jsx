@@ -18,7 +18,7 @@ const GlassInput = ({
   return (
     <View className={`bg-black/30 border border-white/20 rounded-xl w-full overflow-hidden focus:border-blue-500/50 ${className}`}>
       <TextInput
-        className="px-4 py-4 text-base text-white/90 w-full"
+        className="px-4 py-4 text-base text-white/90 w-full font-vt323"
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
