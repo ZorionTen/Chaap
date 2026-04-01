@@ -7,8 +7,9 @@
   "license": "UNLICENSED",
   "scripts": {
     "format": "prettier --write \"**/*.js\"",
-    "start": "node src/main.simple.js",
-    "start:dev": "nodemon src/main.simple.js",
+    "start": "node src/main.secure.js",
+    "start:dev": "nodemon src/main.secure.js",
+    "start:original": "node src/main.simple.js",
     "start:nestjs": "nodemon",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
