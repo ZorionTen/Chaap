@@ -228,4 +228,7 @@ const Register = () => {
   );
 };
 
+// Add displayName for dev tools
+Register.displayName = 'Register';
+
 export default Register;

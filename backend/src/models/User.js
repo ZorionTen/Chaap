@@ -1,48 +1,23 @@
 const { ObjectId } = require('mongodb');
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
 
 class User {
   constructor(db) {
     this.collection = db.collection('users');
   }
 
-  // Helper function for double hashing
+  // Helper function for secure password hashing
   static async hashPassword(password) {
-    // First hash with bcrypt (normal random salt)
-    const bcryptHash = await bcrypt.hash(password, 10);
-    // Then hash the bcrypt result with SHA256 - true double hashing
-    const sha256Hash = crypto.createHash('sha256').update(bcryptHash).digest('hex');
-    return sha256Hash;
+    const saltRounds = 12;
+    return await bcrypt.hash(password, saltRounds);
   }
 
   // Helper function to verify password
   static async verifyPassword(password, storedHash) {
     try {
-      // Check if it's a legacy Mongoose user (bcrypt only)
-      if (storedHash.startsWith('$2b$') || storedHash.startsWith('$2a$')) {
-        return await bcrypt.compare(password, storedHash);
-      }
-      
-      // For double hashed passwords, we need to find the right bcrypt hash
-      // This demonstrates true double hashing but is computationally expensive
-      // In production, you'd store the salt separately or use a different approach
-      
-      // Try multiple bcrypt hashes to find matching SHA256
-      for (let i = 0; i < 1000; i++) {
-        const bcryptHash = await bcrypt.hash(password, 10);
-        const sha256Hash = crypto.createHash('sha256').update(bcryptHash).digest('hex');
-        
-        if (sha256Hash === storedHash) {
-          console.log('✅ True double hash verified after', i + 1, 'attempts');
-          return true;
-        }
-      }
-      
-      console.log('❌ Double hash verification failed');
-      return false;
+      return await bcrypt.compare(password, storedHash);
     } catch (error) {
-      console.log('❌ Password verification failed:', error.message);
+      console.error('Password verification failed:', error.message);
       return false;
     }
   }

@@ -1,17 +1,21 @@
+const { MongoClient } = require('mongodb');
+
 module.exports = () => {
   const username = process.env.MONGODB_USERNAME;
   const password = process.env.MONGODB_PASSWORD;
   const url = process.env.MONGODB_URL;
   const appName = process.env.MONGODB_APP_NAME;
   const databaseName = process.env.DATABASE_NAME || 'chat_app';
+  const replicaSet = process.env.MONGODB_REPLICA_SET || 'atlas-120gt9-shard-0';
+  const authSource = process.env.MONGODB_AUTH_SOURCE || 'admin';
   
   // Construct MongoDB URI from separate components
-  const constructMongoUri = (username, password, url, appName) => {
+  const constructMongoUri = (username, password, url, appName, replicaSet, authSource) => {
     if (!username || !password || !url) {
       throw new Error('Missing required MongoDB configuration components');
     }
     
-    return `mongodb+srv://${username}:${password}@${url}/?appName=${appName}`;
+    return `mongodb://${username}:${password}@${url}/?ssl=true&replicaSet=${replicaSet}&authSource=${authSource}&appName=${appName}`;
   };
 
   return {
@@ -24,7 +28,9 @@ module.exports = () => {
       url,
       appName,
       name: databaseName,
-      fullUri: constructMongoUri(username, password, url, appName),
+      replicaSet,
+      authSource,
+      fullUri: constructMongoUri(username, password, url, appName, replicaSet, authSource),
     },
     
     jwt: {

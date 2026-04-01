@@ -32,4 +32,7 @@ const GlassInput = ({
   );
 };
 
+// Add displayName for dev tools
+GlassInput.displayName = 'GlassInput';
+
 export default GlassInput;

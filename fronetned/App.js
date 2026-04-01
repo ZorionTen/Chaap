@@ -2,10 +2,10 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { ServiceProvider } from './app/services/ServiceContext';
 import { ExpoRoot } from 'expo-router';
-import DebugConsole from './app/components/DebugConsole';
+import ErrorBoundary from './app/components/ErrorBoundary';
 import './globals.css';
 
-// Suppress InteractionManager deprecation warning from react-navigation
+// Enhanced error logging for CLI
 if (typeof __DEV__ !== 'undefined' && __DEV__) {
   const originalWarn = console.warn;
   const originalError = console.error;
@@ -14,34 +14,52 @@ if (typeof __DEV__ !== 'undefined' && __DEV__) {
     if (typeof args[0] === 'string' && args[0].includes('InteractionManager has been deprecated')) {
       return;
     }
-    originalWarn(...args);
+    originalWarn('⚠️ WARN:', ...args);
   };
   
-  // Enhanced error logging for development
   console.error = (...args) => {
-    originalError(...args);
-    // Also log to Metro bundler
-    if (typeof __DEV__ !== 'undefined' && __DEV__) {
-      console.log('🚨 ERROR:', ...args);
-    }
+    originalError('🚨 ERROR:', ...args);
   };
   
-  // Capture unhandled errors
-  const originalHandler = ErrorUtils.getGlobalHandler();
-  ErrorUtils.setGlobalHandler((error, isFatal) => {
-    console.log('💥 UNHANDLED ERROR:', error, isFatal);
-    originalHandler(error, isFatal);
-  });
+  // Global error handler for CLI
+  const defaultErrorHandler = (error, isFatal) => {
+    console.error('💥 GLOBAL ERROR:', error.message);
+    console.error('Stack:', error.stack);
+    console.error('IsFatal:', isFatal);
+  };
+  
+  if (typeof ErrorUtils !== 'undefined') {
+    ErrorUtils.setGlobalHandler(defaultErrorHandler);
+  }
 }
 
 // Must be exported or Fast Refresh won't update the context
 export function App() {
-  const ctx = require.context('./app');
-  return (
-    <ServiceProvider>
-      <ExpoRoot context={ctx} />
-      <StatusBar style="light" />
-      <DebugConsole />
-    </ServiceProvider>
-  );
+  console.log('🚀 App component initializing...');
+  
+  try {
+    const ctx = require.context('./app');
+    console.log('📁 Context loaded successfully');
+    
+    return (
+      <ErrorBoundary>
+        <ServiceProvider>
+          <ExpoRoot context={ctx} />
+          <StatusBar style="light" />
+        </ServiceProvider>
+      </ErrorBoundary>
+    );
+  } catch (error) {
+    console.error('💥 App initialization failed:', error);
+    console.error('Stack:', error.stack);
+    
+    return (
+      <View className="flex-1 bg-slate-900 justify-center items-center">
+        <Text className="text-red-400 text-xl font-vt323">App Failed to Load</Text>
+      </View>
+    );
+  }
 }
+
+// Add displayName for dev tools
+App.displayName = 'App';

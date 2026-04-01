@@ -151,4 +151,7 @@ const ProfileScreen = ({ route, navigation }) => {
   );
 };
 
+// Add displayName for dev tools
+ProfileScreen.displayName = 'ProfileScreen';
+
 export default ProfileScreen;

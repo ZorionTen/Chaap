@@ -10,47 +10,51 @@ const DebugConsole = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    if (typeof __DEV__ === 'undefined' || !__DEV__) return;
+    // Only run in development
+    if (__DEV__) {
+      const originalLog = console.log;
+      const originalError = console.error;
+      const originalWarn = console.warn;
 
-    const originalLog = console.log;
-    const originalError = console.error;
-    const originalWarn = console.warn;
+      const addLog = (type, ...args) => {
+        const message = args.map(arg => 
+          typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+        ).join(' ');
+        
+        setLogs(prev => [...prev.slice(-50), {
+          type,
+          message,
+          timestamp: new Date().toLocaleTimeString()
+        }]);
+      };
 
-    const addLog = (type, ...args) => {
-      const message = args.map(arg => 
-        typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
-      ).join(' ');
-      
-      setLogs(prev => [...prev.slice(-50), {
-        type,
-        message,
-        timestamp: new Date().toLocaleTimeString()
-      }]);
-    };
+      // Override console methods
+      console.log = (...args) => {
+        originalLog(...args);
+        addLog('LOG', ...args);
+      };
 
-    console.log = (...args) => {
-      originalLog(...args);
-      addLog('LOG', ...args);
-    };
+      console.error = (...args) => {
+        originalError(...args);
+        addLog('ERROR', ...args);
+      };
 
-    console.error = (...args) => {
-      originalError(...args);
-      addLog('ERROR', ...args);
-    };
+      console.warn = (...args) => {
+        originalWarn(...args);
+        addLog('WARN', ...args);
+      };
 
-    console.warn = (...args) => {
-      originalWarn(...args);
-      addLog('WARN', ...args);
-    };
-
-    return () => {
-      console.log = originalLog;
-      console.error = originalError;
-      console.warn = originalWarn;
-    };
+      // Cleanup on unmount
+      return () => {
+        console.log = originalLog;
+        console.error = originalError;
+        console.warn = originalWarn;
+      };
+    }
   }, []);
 
-  if (typeof __DEV__ === 'undefined' || !__DEV__) return null;
+  // Don't render in production
+  if (!__DEV__) return null;
 
   const getLogColor = (type) => {
     switch (type) {

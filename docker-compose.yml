@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chaap-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - MONGODB_USERNAME=${MONGODB_USERNAME}
+      - MONGODB_PASSWORD=${MONGODB_PASSWORD}
+      - MONGODB_URL=${MONGODB_URL}
+      - MONGODB_APP_NAME=${MONGODB_APP_NAME}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - chaap-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./fronetned
+      dockerfile: Dockerfile
+    container_name: chaap-frontend
+    ports:
+      - "8081:8081"  # Metro bundler
+      - "19000:19000"  # Expo dev server
+      - "19001:19001"  # Expo dev server (HTTPS)
+      - "19002:19002"  # Expo dev server (ngrok)
+    environment:
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - EXPO_WEBPACK_PORT=19006
+      - ANDROID_SDK_ROOT=/opt/android-sdk
+      - ANDROID_HOME=/opt/android-sdk
+      - JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+    volumes:
+      - ./fronetned:/app
+      - /app/node_modules
+    networks:
+      - chaap-network
+    restart: unless-stopped
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:19000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  chaap-network:
+    driver: bridge
+
+volumes:
+  backend_node_modules:
+  frontend_node_modules:

@@ -6,17 +6,27 @@ const ServiceContext = createContext();
 
 // Create provider component
 export const ServiceProvider = ({ children }) => {
-  // Global services can be added here
-  const services = {
-    utils,
-    // Add more services as needed
-  };
+  console.log('🔧 ServiceProvider initializing...');
+  
+  try {
+    // Global services can be added here
+    const services = {
+      utils,
+      // Add more services as needed
+    };
+    
+    console.log('✅ Services loaded successfully:', Object.keys(services));
 
-  return (
-    <ServiceContext.Provider value={services}>
-      {children}
-    </ServiceContext.Provider>
-  );
+    return (
+      <ServiceContext.Provider value={services}>
+        {children}
+      </ServiceContext.Provider>
+    );
+  } catch (error) {
+    console.error('💥 ServiceProvider failed:', error);
+    console.error('Stack:', error.stack);
+    throw error;
+  }
 };
 
 // Custom hook for easy access to services
@@ -27,3 +37,6 @@ export const useServices = () => {
   }
   return context;
 };
+
+// Add displayName for dev tools
+ServiceProvider.displayName = 'ServiceProvider';

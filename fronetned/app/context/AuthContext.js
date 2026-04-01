@@ -13,21 +13,29 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  console.log('🔐 AuthProvider initializing...');
+  
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Check for existing session on mount
   useEffect(() => {
+    console.log('🔍 Checking for existing session...');
+    
     const restoreSession = async () => {
       try {
         const storedUser = await AsyncStorage.getItem(config.storage.userData);
         if (storedUser) {
+          console.log('👤 Found stored user:', JSON.parse(storedUser));
           setUser(JSON.parse(storedUser));
+        } else {
+          console.log('📭 No stored user found');
         }
       } catch (error) {
-        console.error('Failed to restore session:', error);
+        console.error('💥 Failed to restore session:', error);
       } finally {
         setIsLoading(false);
+        console.log('✅ Auth initialization complete');
       }
     };
 
@@ -70,3 +78,6 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+// Add displayName for dev tools
+AuthProvider.displayName = 'AuthProvider';

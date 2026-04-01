@@ -13,4 +13,7 @@ const GlassCard = ({ children, className = '' }) => {
   );
 };
 
+// Add displayName for dev tools
+GlassCard.displayName = 'GlassCard';
+
 export default GlassCard;

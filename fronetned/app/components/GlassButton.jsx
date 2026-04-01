@@ -49,4 +49,7 @@ const GlassButton = ({
   );
 };
 
+// Add displayName for dev tools
+GlassButton.displayName = 'GlassButton';
+
 export default GlassButton;

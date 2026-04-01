@@ -142,4 +142,7 @@ const Login = () => {
   );
 };
 
+// Add displayName for dev tools
+Login.displayName = 'Login';
+
 export default Login;
