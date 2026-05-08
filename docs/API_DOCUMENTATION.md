@@ -52,7 +52,7 @@ Creates a new user account.
 | `email` | string | Yes | Valid email format (`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`) |
 | `username` | string | Yes | 3+ chars, alphanumeric + underscores only, no spaces |
 | `full_name` | string | Yes | 2+ chars after trim |
-| `password` | string | Yes | Minimum 6 characters |
+| `password` | string | Yes | Min 8 chars, at least one uppercase, one lowercase, one number |
 
 ### Request Example
 ```json
@@ -88,10 +88,16 @@ Creates a new user account.
 {
   "message": "Validation failed",
   "errors": [
-    "Email is required",
-    "Invalid email format",
-    "Username must be at least 3 characters long"
+    "Password must be at least 8 characters long",
+    "Password must contain at least one uppercase letter, one lowercase letter, and one number"
   ]
+}
+```
+
+**500 Internal Server Error**
+```json
+{
+  "message": "Registration failed"
 }
 ```
 
@@ -105,14 +111,6 @@ or
 ```json
 {
   "message": "Username already taken"
-}
-```
-
-**500 Internal Server Error**
-```json
-{
-  "message": "Registration failed",
-  "error": "Error message details"
 }
 ```
 
@@ -191,8 +189,7 @@ Authenticates a user and returns user data.
 **500 Internal Server Error**
 ```json
 {
-  "message": "Login failed",
-  "error": "Error message details"
+  "message": "Login failed"
 }
 ```
 
@@ -236,8 +233,7 @@ Retrieves all active users (password field excluded).
 ### Error Response (500)
 ```json
 {
-  "message": "Failed to get users",
-  "error": "Error message details"
+  "message": "Failed to get users"
 }
 ```
 
@@ -279,9 +275,9 @@ Retrieves all active users (password field excluded).
 - HTML characters `<` and `>` are stripped for security
 
 ### Password
-- Minimum 6 characters
-- No maximum length enforced by API
-- Stored with double hashing (bcrypt + SHA256)
+- Minimum 8 characters
+- Must contain at least one uppercase letter, one lowercase letter, and one number
+- Stored with bcrypt (12 rounds)
 
 ---
 
@@ -332,7 +328,10 @@ const data = await response.json();
 
 ## Server Configuration
 
+- **Framework:** NestJS 11
 - **Port:** 3000
 - **Database:** MongoDB Atlas (cluster: `Cluster0`, database: `kikkiller`)
-- **CORS:** Not configured (may need for frontend integration)
+- **CORS:** Enabled
+- **Password hashing:** bcrypt 12 rounds
+- **Validation:** password min 8 characters, uppercase + lowercase + number required
 - **Authentication:** Currently session-less (no JWT tokens issued, though JWT config exists)

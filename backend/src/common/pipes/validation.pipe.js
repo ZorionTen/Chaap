@@ -84,13 +84,8 @@ const validateLogin = (data) => {
   if (!password) {
     errors.push('Password is required');
   }
-  
-  return errors;
-};
 
-// Factory functions for creating validation pipes
-const createValidationPipe = (validationFunction) => {
-  return new ValidationPipe(validationFunction);
+  return errors;
 };
 
 module.exports = {

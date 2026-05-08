@@ -1,28 +1,19 @@
-# Use Node.js 18 Alpine for smaller size
-FROM node:18-alpine
+FROM node:24-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=development
+RUN npm install -g npm@11.12.1
+RUN npm install -g @nestjs/cli
+RUN npm ci
 
-# Copy source code
-COPY . .
-
-# Create non-root user
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nodejs -u 1001
 
-# Change ownership of the app directory
 RUN chown -R nodejs:nodejs /app
 USER nodejs
 
-# Expose port
 EXPOSE 3000
 
-# Start development server with hot reload
-CMD ["npm", "run", "start:dev"]
+CMD sh -c "npm install && npm run start:dev"
