@@ -1,9 +1,9 @@
-const { Injectable, BadRequestException, UnauthorizedException } = require('@nestjs/common');
+const { Injectable, Inject, BadRequestException, UnauthorizedException } = require('@nestjs/common');
 const { UsersService } = require('../users/users.service');
 
 @Injectable()
 class AuthService {
-  constructor(usersService) {
+  constructor(@Inject(UsersService) usersService) {
     this.usersService = usersService;
   }
 

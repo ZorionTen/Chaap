@@ -30,7 +30,6 @@
     },
     "scheme": "colortapapp",
     "plugins": [
-      "expo-dev-client",
       "expo-router"
     ]
   }

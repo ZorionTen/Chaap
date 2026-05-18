@@ -4,6 +4,7 @@ FROM node:24-bookworm
 ENV DEBIAN_FRONTEND=noninteractive
 ENV ELECTRON_EXTRA_ARGS=--no-sandbox
 ENV CHROME_DEVEL_SANDBOX=""
+ENV ELECTRON_DISABLE_SANDBOX=1
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -67,13 +68,8 @@ RUN npm install -g @expo/cli \
     && rm -rf node_modules/@react-native/dev-tools \
     && rm -rf node_modules/react-native-devtools
 
-# Create non-root user with available UID
-RUN useradd -m -u 999 developer \
-    && chown -R developer:developer /app
-USER developer
-
 # Expose ports for Expo and Metro bundler
 EXPOSE 8081 19000 19001 19002
 
 # Start Expo development server
-CMD sh -c "npm install && find /home/developer/.cache/dotslash -name chrome-sandbox -exec rm -f {} \; 2>/dev/null; npm start"
+CMD sh -c "npm install && rm -rf node_modules/@react-native/dev-tools node_modules/react-native-devtools && find /root/.cache/dotslash -name chrome-sandbox -exec rm -f {} \; 2>/dev/null; npm start"

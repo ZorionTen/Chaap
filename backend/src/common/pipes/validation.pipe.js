@@ -88,6 +88,11 @@ const validateLogin = (data) => {
   return errors;
 };
 
+// Factory function for creating validation pipes
+const createValidationPipe = (validationFunction) => {
+  return new ValidationPipe(validationFunction);
+};
+
 module.exports = {
   ValidationPipe,
   validateRegistration,

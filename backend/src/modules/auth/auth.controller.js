@@ -1,10 +1,10 @@
-const { Controller, Post, Get, Body, HttpCode, HttpStatus, UsePipes } = require('@nestjs/common');
+const { Controller, Post, Get, Body, HttpCode, HttpStatus, UsePipes, Inject } = require('@nestjs/common');
 const { AuthService } = require('./auth.service');
 const { validateRegistration, validateLogin, ValidationPipe } = require('../../common/pipes/validation.pipe');
 
 @Controller('auth')
 class AuthController {
-  constructor(authService) {
+  constructor(@Inject(AuthService) authService) {
     this.authService = authService;
   }
 
